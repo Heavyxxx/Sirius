@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>SIRIUS | Centro de Mando</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0f172a; --panel: #1e293b; --accent: #22c55e;
+            --text: #f8fafc; --border: #334155;
+        }
+        body { 
+            margin: 0; background: var(--bg); color: var(--text); 
+            font-family: 'Segoe UI', sans-serif; display: flex; height: 100vh; overflow: hidden; 
+        }
+
+        /* Sidebar Limpia */
+        .sidebar { 
+            width: 70px; background: var(--panel); border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; align-items: center; padding: 20px 0;
+        }
+        .nav-btn { 
+            color: #64748b; font-size: 20px; margin: 20px 0; cursor: pointer; transition: 0.3s;
+            background: none; border: none; outline: none;
+        }
+        .nav-btn:hover, .nav-btn.active { color: var(--accent); transform: scale(1.1); }
+
+        /* Estructura Main */
+        .main { flex: 1; display: flex; flex-direction: column; }
+        
+        header { 
+            height: 60px; border-bottom: 1px solid var(--border); 
+            display: flex; justify-content: space-between; align-items: center; padding: 0 30px;
+            background: var(--panel);
+        }
+
+        /* Contenedor del Mapa / Módulos */
+        #viewport { 
+            flex: 1; position: relative; background: #000;
+        }
+
+        /* La Ventana al Mapa */
+        iframe {
+            width: 100%; height: 100%; border: none;
+        }
+
+        .loading-overlay {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            color: var(--accent); font-family: monospace; font-size: 12px;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div style="color:var(--accent); font-weight:900; margin-bottom:40px; font-size: 22px;">SR</div>
+        <button class="nav-btn active" onclick="loadModule('/mapa', 'NEXUS')" title="NEXUS">
+            <i class="fa-solid fa-earth-americas"></i>
+        </button>
+        <button class="nav-btn" onclick="loadModule('/ethos_preview', 'ETHOS')" title="ETHOS">
+            <i class="fa-solid fa-leaf"></i>
+        </button>
+        <button class="nav-btn" title="COOPERARI"><i class="fa-solid fa-connectdevelop"></i></button>
+        <button class="nav-btn" title="LEX"><i class="fa-solid fa-gavel"></i></button>
+        <button class="nav-btn" title="FISCUS"><i class="fa-solid fa-chart-line"></i></button>
+    </aside>
+
+    <main class="main">
+        <header>
+            <div style="letter-spacing: 2px; font-weight: bold; font-size: 14px;">
+                SIRIUS // <span id="module-name" style="color:var(--accent)">NEXUS_OPERATIONS</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <div id="clock" style="font-family: monospace; font-weight: bold; color: var(--accent);">00:00:00</div>
+                <div style="font-size: 10px; color: #64748b; border-left: 1px solid var(--border); padding-left: 15px;">
+                    ADMIN_SECURE_SESSION
+                </div>
+            </div>
+        </header>
+
+        <section id="viewport">
+            <div class="loading-overlay" id="loader">CARGANDO NÚCLEO...</div>
+            <iframe src="/mapa" id="module-frame" onload="document.getElementById('loader').style.display='none'"></iframe>
+        </section>
+    </main>
+
+    <script>
+        // Función para cambiar de módulo sin recargar el dashboard
+        function loadModule(route, name) {
+            const frame = document.getElementById('module-frame');
+            const loader = document.getElementById('loader');
+            const title = document.getElementById('module-name');
+
+            loader.style.display = 'block';
+            frame.src = route; // Cambia la ruta del iframe
+            title.innerText = name + "_OPERATIONS";
+
+            // Actualizar botones visualmente
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+
+        function updateTime() {
+            document.getElementById('clock').innerText = new Date().toLocaleTimeString('es-MX');
+        }
+        setInterval(updateTime, 1000); updateTime();
+    </script>
+</body>
+</html>

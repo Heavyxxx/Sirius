@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIRIUS | Registro de Datos</title>
+    <style>
+        :root {
+            --primary: #2ecc71;
+            --dark: #121212;
+            --card: #1e1e1e;
+            --text: #e0e0e0;
+            --input-bg: #2c2c2c;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-top: 5px solid var(--primary);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            color: var(--primary);
+            margin: 0;
+            letter-spacing: 3px;
+            font-weight: 800;
+        }
+
+        .header p {
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #999;
+            text-transform: uppercase;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            background: var(--input-bg);
+            border: 1px solid #444;
+            border-radius: 8px;
+            color: white;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #333;
+            box-shadow: 0 0 8px rgba(46, 204, 113, 0.2);
+        }
+
+        /* Estilo para que la flecha del autocompletado se vea en modo oscuro */
+        input::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            opacity: 0.5;
+            cursor: pointer;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-back {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #666;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .btn-back:hover {
+            color: var(--primary);
+        }
+
+        textarea {
+            resize: none;
+            height: 90px;
+        }
+
+        /* Diseño de rejilla para Latitud y Longitud */
+        .geo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1>SIRIUS</h1>
+                <p>Sistema de Registro de Nodos</p>
+            </div>
+
+            <form action="/api/v1/nodos" method="POST">
+                
+                <div class="form-group">
+                    <label>Nombre de la Zona / Ciudad</label>
+                    <input type="text" name="nombre" placeholder="Ej: Veracruz Centro" required>
+                </div>
+
+                <div class="geo-grid">
+                    <div class="form-group">
+                        <label>Latitud</label>
+                        <input type="number" step="any" name="latitud" placeholder="19.43" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Longitud</label>
+                        <input type="number" step="any" name="longitud" placeholder="-99.13" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>País / Región</label>
+                    <input type="text" name="pais" list="paises-list" placeholder="Escribe para buscar..." required>
+                    <datalist id="paises-list">
+                        <option value="México">
+                        <option value="Estados Unidos">
+                        <option value="Canadá">
+                        <option value="Brasil">
+                        <option value="Argentina">
+                        <option value="Colombia">
+                        <option value="España">
+                        <option value="Francia">
+                        <option value="Alemania">
+                        <option value="Chile">
+                        <option value="Perú">
+                    </datalist>
+                </div>
+
+                <div class="form-group">
+                    <label>Referencia Técnica / Diagnóstico</label>
+                    <textarea name="referencia_tecnica" placeholder="Ingrese hallazgos epidemiológicos o estado del nodo..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit">Sincronizar con Base de Datos</button>
+            </form>
+
+            <a href="/" class="btn-back">← CANCELAR Y VOLVER AL MAPA GLOBAL</a>
+        </div>
+    </div>
+
+</body>
+</html>

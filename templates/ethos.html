@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>SIRIUS | ETHOS Final Solution</title>
+    <style>
+        :root {
+            --bg: #f0f2f5;
+            --text: #1e293b;
+            --panel: #ffffff;
+            --border: #e2e8f0;
+            --c-temp: #f59e0b; --c-hum: #3b82f6; --c-wind: #64748b; --c-uv: #8b5cf6; --c-exp: #d97706;
+            --accent: #22c55e;
+        }
+
+        /* CENTRADO ABSOLUTO SIN RELLENOS EXTRAÑOS */
+        html, body { 
+            height: 100vh; width: 100vw; margin: 0; padding: 0; 
+            display: flex; align-items: center; justify-content: center; 
+            background: var(--bg); font-family: 'Segoe UI', sans-serif;
+            overflow: hidden; /* Evita scrolls innecesarios */
+        }
+
+        .ethos-main-container {
+            width: 950px; /* Tamaño fijo del bloque total */
+            display: grid; 
+            grid-template-columns: 260px 1fr; 
+            gap: 20px;
+            background: var(--panel);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        h2 { 
+            font-size: 10px; font-weight: 800; text-transform: uppercase; 
+            letter-spacing: 1px; color: #94a3b8; margin: 0 0 15px 0; 
+            border-bottom: 1px solid #f1f5f9; padding-bottom: 5px; 
+        }
+
+        /* CONTROLES IZQUIERDA */
+        .control-group { margin-bottom: 12px; }
+        .control-group label { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; color: #64748b; margin-bottom: 3px; }
+        input[type="range"] { width: 100%; height: 4px; appearance: none; background: #e2e8f0; cursor: pointer; border-radius: 2px; }
+        #t-in { accent-color: var(--c-temp); } #h-in { accent-color: var(--c-hum); }
+        #v-in { accent-color: var(--c-wind); } #u-in { accent-color: var(--c-uv); }
+        #e-in { accent-color: var(--c-exp); }
+
+        /* CABECERA DERECHA: TAMAÑOS FIJOS PARA EVITAR BRINCOS */
+        .dashboard-header { display: flex; gap: 15px; margin-bottom: 20px; height: 70px; }
+        
+        .metric-mini { 
+            background: #0f172a; color: white; border-radius: 10px; 
+            width: 140px; display: flex; flex-direction: column; 
+            justify-content: center; align-items: center; flex-shrink: 0;
+        }
+        .metric-mini span { font-size: 8px; opacity: 0.6; text-transform: uppercase; }
+        .metric-mini div { font-size: 24px; font-weight: 800; }
+
+        .status-compact { 
+            flex-grow: 1; border-radius: 10px; color: white; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: background 0.3s ease;
+            height: 70px; /* Altura fija */
+        }
+        .status-compact span { font-size: 9px; opacity: 0.8; margin-bottom: 2px; }
+        .status-compact b { font-size: 22px; letter-spacing: 2px; }
+
+        /* DIAGNÓSTICOS */
+        .diag-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .diag-item { 
+            padding: 12px; border-radius: 8px; border: 1px solid var(--border); 
+            background: #fff; cursor: pointer; border-left: 4px solid #cbd5e1; height: 50px;
+        }
+        .diag-item strong { font-size: 11px; display: block; color: #334155; }
+        .diag-item p { font-size: 9px; color: #94a3b8; margin: 2px 0 0; }
+
+        .risk-blue { border-left-color: #3b82f6; background: #eff6ff !important; }
+        .risk-green { border-left-color: #22c55e; background: #f0fdf4 !important; }
+        .risk-orange { border-left-color: #f59e0b; background: #fffbeb !important; }
+        .risk-purple { border-left-color: #a855f7; background: #f5f3ff !important; }
+
+        .action-box { 
+            background: #1e293b; color: #f1f5f9; padding: 12px; border-radius: 8px; 
+            font-size: 11px; border-left: 4px solid var(--accent); height: 35px; overflow: hidden;
+        }
+
+        /* PREVENCIÓN */
+        .prevention-panel { 
+            margin-top: 15px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px;
+            padding-top: 15px; border-top: 1px solid #f1f5f9;
+        }
+        .prevent-card { background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px dashed #cbd5e1; height: 75px; }
+        .prevent-card h3 { margin: 0 0 5px 0; font-size: 10px; color: #475569; text-transform: uppercase; }
+        .prevent-card ul { margin: 0; padding-left: 18px; font-size: 10px; color: #64748b; }
+
+        .water-label { font-size: 10px; font-weight: bold; color: #0369a1; margin-top: 12px; display: block; }
+    </style>
+</head>
+<body>
+
+<div class="ethos-main-container">
+    <aside>
+        <h2>Variables</h2>
+        <div class="control-group"><label>TEMP. <span id="t-val"><b>25</b>°C</span></label><input type="range" id="t-in" min="0" max="50" value="25" oninput="update()"></div>
+        <div class="control-group"><label>HUMEDAD <span id="h-val"><b>50</b>%</span></label><input type="range" id="h-in" min="0" max="100" value="50" oninput="update()"></div>
+        <div class="control-group"><label>VIENTO <span id="v-val"><b>10</b> km/h</span></label><input type="range" id="v-in" min="0" max="80" value="10" oninput="update()"></div>
+        <div class="control-group"><label>R. SOLAR <span id="u-val"><b>Baja</b></span></label><input type="range" id="u-in" min="1" max="11" value="2" oninput="update()"></div>
+        <div class="control-group"><label>EXP. <span id="e-val"><b>2</b> hrs</span></label><input type="range" id="e-in" min="1" max="24" value="2" oninput="update()"></div>
+        <span class="water-label">💧 Hidratación: <span id="water-txt">+0%</span></span>
+    </aside>
+
+    <main>
+        <div class="dashboard-header">
+            <div class="metric-mini"><span>ÍNDICE ITH</span><div id="ith-num">68.2</div></div>
+            <div class="status-compact" id="banner"><span>BIO-ESTADO</span><b id="banner-txt">ÓPTIMO</b></div>
+        </div>
+
+        <h2>Diagnóstico Automático</h2>
+        <div class="diag-grid">
+            <div class="diag-item" id="d-res" onclick="setPreset(10, 85, 45, 2, 8)"><strong>Sist. Respiratorio</strong><p>Choque térmico frío.</p></div>
+            <div class="diag-item" id="d-dig" onclick="setPreset(36, 80, 5, 8, 4)"><strong>Sist. Digestivo</strong><p>Calor fermentativo.</p></div>
+            <div class="diag-item" id="d-cut" onclick="setPreset(35, 20, 10, 11, 6)"><strong>Sist. Ocular</strong><p>Radiación UV extrema.</p></div>
+            <div class="diag-item" id="d-par" onclick="setPreset(24, 92, 2, 4, 12)"><strong>Carga Parasitaria</strong><p>Humedad crítica.</p></div>
+        </div>
+
+        <div class="action-box" id="plan"><b>SIRIUS:</b> Monitoreando...</div>
+
+        <div class="prevention-panel">
+            <div class="prevent-card">
+                <h3>🛡️ Prevención</h3>
+                <ul id="p1"><li>Áreas de descanso secas.</li><li>Agua a voluntad.</li></ul>
+            </div>
+            <div class="prevent-card">
+                <h3>📋 Protocolo</h3>
+                <ul id="p2"><li>Inspección de mucosas.</li><li>Ración energética.</li></ul>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+function setPreset(t, h, v, u, e) {
+    document.getElementById('t-in').value = t; document.getElementById('h-in').value = h;
+    document.getElementById('v-in').value = v; document.getElementById('u-in').value = u;
+    document.getElementById('e-in').value = e; update();
+}
+
+function update() {
+    const T = parseFloat(document.getElementById('t-in').value);
+    const H = parseFloat(document.getElementById('h-in').value);
+    const V = parseFloat(document.getElementById('v-in').value);
+    const U = parseInt(document.getElementById('u-in').value);
+    const E = parseInt(document.getElementById('e-in').value);
+
+    document.getElementById('t-val').innerHTML = `<b>${T}</b>°C`;
+    document.getElementById('h-val').innerHTML = `<b>${H}</b>%`;
+    document.getElementById('v-val').innerHTML = `<b>${V}</b> km/h`;
+    document.getElementById('e-val').innerHTML = `<b>${E}</b> hrs`;
+    document.getElementById('u-val').innerHTML = `<b>${U < 3 ? "Baja" : (U < 7 ? "Mod." : "Alta")}</b>`;
+
+    let ith = (1.8 * T + 32) - (0.55 - 0.0055 * H) * (1.8 * T - 26);
+    if (U > 8) ith += 3;
+    document.getElementById('ith-num').innerText = ith.toFixed(1);
+    document.getElementById('water-txt').innerText = `+${(T > 27 ? (T-27)*7 : 0).toFixed(0)}%`;
+
+    const banner = document.getElementById('banner');
+    const bTxt = document.getElementById('banner-txt');
+    const plan = document.getElementById('plan');
+    document.querySelectorAll('.diag-item').forEach(i => i.className = 'diag-item');
+
+    let risk = "OK";
+    document.getElementById('p1').innerHTML = "<li>Acceso libre a sombra.</li><li>Limpieza bebederos.</li>";
+    document.getElementById('p2').innerHTML = "<li>Control de pesaje.</li><li>Registro rumiación.</li>";
+
+    if (T < 18 && H > 70 && V > 30) { 
+        document.getElementById('d-res').classList.add('risk-blue'); plan.innerHTML = "<b>SIRIUS:</b> Riesgo de Neumonía por frío.";
+        document.getElementById('p1').innerHTML = "<li>Bloquear viento.</li><li>Aumentar calorías.</li>";
+        document.getElementById('p2').innerHTML = "<li>Auscultación.</li><li>Camas secas.</li>"; risk = "MID";
+    }
+    else if (T > 32 && H > 65) { 
+        document.getElementById('d-dig').classList.add('risk-green'); plan.innerHTML = "<b>SIRIUS:</b> Riesgo de Acidosis/Timpanismo.";
+        document.getElementById('p1').innerHTML = "<li>Activar aspersores.</li><li>Bicarbonato.</li>";
+        document.getElementById('p2').innerHTML = "<li>Frec. rumiación.</li><li>pH Ruminal.</li>"; risk = "HIGH";
+    }
+    else if (U >= 9) { 
+        document.getElementById('d-cut').classList.add('risk-orange'); plan.innerHTML = "<b>SIRIUS:</b> Riesgo de Queratitis por UV.";
+        document.getElementById('p1').innerHTML = "<li>Sombras densas.</li><li>Evitar sol 12pm.</li>";
+        document.getElementById('p2').innerHTML = "<li>Revisar ojos.</li><li>Repelentes.</li>"; risk = "MID";
+    }
+    else if (H > 80 && T > 20) { 
+        document.getElementById('d-par').classList.add('risk-purple'); plan.innerHTML = "<b>SIRIUS:</b> Riesgo de vectores activos.";
+        document.getElementById('p1').innerHTML = "<li>Drenar lodo.</li><li>Rotación potreros.</li>";
+        document.getElementById('p2').innerHTML = "<li>Muestreo heces.</li><li>Baño acaricida.</li>"; risk = "MID";
+    }
+
+    if (ith > 79 || risk === "HIGH") { banner.style.background = "#ef4444"; bTxt.innerText = "CRÍTICO"; }
+    else if (ith > 74 || risk === "MID") { banner.style.background = "#f59e0b"; bTxt.innerText = "ALERTA"; }
+    else { banner.style.background = "#22c55e"; bTxt.innerText = "ÓPTIMO"; plan.innerHTML = "<b>SIRIUS:</b> Confort garantizado."; }
+}
+update();
+</script>
+</body>
+</html>
